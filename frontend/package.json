@@ -22,14 +22,9 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@angular/build": "^22.2.3",
-<<<<<<< HEAD
+    "@angular/build": "^22.2.5",
     "@angular/cli": "^22.2.5",
-    "@angular/compiler-cli": "^22.2.0",
-=======
-    "@angular/cli": "^22.2.3",
     "@angular/compiler-cli": "^22.2.4",
->>>>>>> origin/master
     "@playwright/test": "^1.64.1",
     "jsdom": "^30.0.0",
     "prettier": "^3.8.1",
