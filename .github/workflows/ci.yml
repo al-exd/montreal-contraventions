@@ -1,9 +1,18 @@
 name: ci
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
-    branches: [master, dev]
+    branches:
+      - master
+      - staging
   pull_request:
+    branches:
+      - master
+      - staging
 
 permissions:
   contents: read
