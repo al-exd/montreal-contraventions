@@ -1,6 +1,6 @@
 # Ubiquitous language
 
-Status: Draft · Last updated: 2026-10-14 · Related: [domain model](04-domain-model.md)
+Status: Draft · Implementation: Vocabulary for code not written yet · Last updated: 2026-12-12 · Related: [domain model](04-domain-model.md)
 
 ## Table of contents
 

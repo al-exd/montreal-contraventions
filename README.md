@@ -1,42 +1,76 @@
 # MontrealFoodViolations
 
-A web app that ingests the City of Montréal open dataset
+A web app that will ingest the City of Montréal open dataset
 [Inspection des aliments – contrevenants](https://donnees.montreal.ca/dataset/inspection-aliments-contrevenants),
-keeps a versioned archive of it, and offers search, rankings, watchlist alerts and administrator curation.
+keep a versioned archive of it, and offer search, rankings, watchlist alerts and administrator curation.
 
 Built as a .NET and Angular portfolio project: domain-driven design, test-driven development, CI/CD to the
 Oracle Cloud Always Free tier at zero cost.
 
-Status: **increment 1 of the [roadmap](docs/roadmap.md) done** (backend skeleton and CI). Documentation is written first; implementation follows in test-first increments.
+Live: <https://mfv-demo.duckdns.org>
 
 ## Table of contents
 
+- [What works today](#what-works-today)
+- [Run it locally](#run-it-locally)
+- [Folders](#folders)
+- [Stack](#stack)
 - [Documentation](#documentation)
-- [Planned stack](#planned-stack)
-- [Getting started](#getting-started)
 - [Data attribution](#data-attribution)
 
-## Documentation
+## What works today
 
-Start at [docs/README.md](docs/README.md): vision, domain discovery, ubiquitous language, bounded contexts,
-domain model, architecture, testing strategy, CI/CD, roadmap and architecture decision records.
+Increments 1 to 3 of the [roadmap](docs/roadmap.md) are done. This is a deployed skeleton, with no business features yet.
 
-## Planned stack
+- A .NET API with a `/health` endpoint, and empty `Registry` and `Ingestion` modules guarded by architecture tests
+- An Angular page showing the data attribution
+- CI (format, build, tests, secret scan, infrastructure checks) and automatic deployment with rollback
 
-- .NET 10, ASP.NET Core Web API, EF Core + SQLite, modular monolith with hexagonal modules
-- Angular SPA (standalone components, signals), English and French
-- xUnit, NetArchTest, Playwright
-- GitHub Actions, GHCR, Docker Compose + Caddy on an Oracle Always Free VM
+Next: increment 4, the domain core.
 
-## Getting started
+## Run it locally
 
-Requires the .NET 10 SDK. The backend skeleton is in place (frontend and deployment come in increments 2 and 3):
+Requires the .NET 10 SDK and Node.js 24.
+
+Backend, from the repository root:
 
 ```bash
 dotnet build -warnaserror
 dotnet test
-dotnet run --project src/Host/Api   # then GET /health
+dotnet run --project src/Host/Api   # http://localhost:5080/health
 ```
+
+Frontend, in a second terminal:
+
+```bash
+cd frontend
+npm ci
+npm start                                # http://localhost:4200
+npm test -- --no-watch                   # unit tests
+npx playwright install chromium          # once, before the first browser test
+npm run e2e                              # browser test
+```
+
+## Folders
+
+| Folder | Content |
+|---|---|
+| [src/](src/) | .NET backend: API host, modules, shared kernel |
+| [tests/](tests/) | API and architecture tests |
+| [frontend/](frontend/) | Angular app |
+| [infra/](infra/) | Dockerfiles, Compose, Caddy, server setup, deploy script |
+| [docs/](docs/README.md) | Design documents and decisions |
+| [.github/](.github/) | CI, deployment and Dependabot |
+
+## Stack
+
+- In use: .NET 10, ASP.NET Core, Angular (standalone components), xUnit, Vitest, Playwright, GitHub Actions, GHCR,
+  Docker Compose and Caddy on an Oracle Always Free VM
+- Planned: EF Core with SQLite, Angular signals for application state, English and French UI
+
+## Documentation
+
+Start at [docs/README.md](docs/README.md).
 
 ## Data attribution
 

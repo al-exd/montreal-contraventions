@@ -5,6 +5,11 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation now separates what is built from what is planned; ADR-0012 records how architecture tests work.
+- Dependabot runs monthly with one grouped pull request per ecosystem and skips TypeScript major versions.
+
 ### Added
 
 - Design documentation (vision, domain, architecture, testing, CI/CD, roadmap, ADRs 0001-0008).

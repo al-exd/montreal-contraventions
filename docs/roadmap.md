@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Draft · Last updated: 2026-10-15 · Related: [vision](00-vision.md), [testing strategy](06-testing-strategy.md), [ADR-0009](adr/0009-single-identity-seeded-admin.md), [ADR-0010](adr/0010-early-deployment-and-backups.md)
+Status: Draft · Last updated: 2026-12-12 · Related: [vision](00-vision.md), [testing strategy](06-testing-strategy.md), [ADR-0009](adr/0009-single-identity-seeded-admin.md), [ADR-0010](adr/0010-early-deployment-and-backups.md)
 
 ## Table of contents
 
@@ -16,15 +16,15 @@ with CI green before the next starts. Increments from 8 on ship an API slice and
 
 ## Increments
 
-### 1. Backend skeleton and CI
+### 1. Backend skeleton and CI (done)
 Solution, module projects, architecture tests, `/health`, CI workflow.
 Acceptance: `dotnet test` runs in CI; the architecture test enforces the dependency rules; `/health` returns 200.
 
-### 2. Frontend skeleton
+### 2. Frontend skeleton (done)
 Angular skeleton with proxy, Playwright, Gitleaks, Dependabot, dataset licence attribution in the app shell.
 Acceptance: `npm test` and the e2e smoke test run in CI; the attribution is visible on every page.
 
-### 3. Walking-skeleton deployment
+### 3. Walking-skeleton deployment (done)
 Oracle runbook executed, `cd.yml`, HTTPS, `/health` smoke test, rollback to the previous tag.
 Acceptance: a push to `master` deploys `/health` to a public HTTPS URL; a failed smoke test rolls back.
 

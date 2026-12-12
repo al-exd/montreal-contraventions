@@ -1,10 +1,13 @@
 # MontrealFoodViolations — Documentation index
 
-Status: Draft · Last updated: 2026-10-15
+Status: Draft · Last updated: 2026-12-12
 
 Design documentation, written before any production code (DDD first, then TDD increments).
 
 ## Contents
+
+New here? Read the [vision](00-vision.md), the [architecture](05-architecture.md), then the [roadmap](roadmap.md).
+Each design document says at the top how much of it is built.
 
 1. [Vision](00-vision.md): problem, users, scope, priorities
 2. [Domain discovery](01-domain-discovery.md): event storming result

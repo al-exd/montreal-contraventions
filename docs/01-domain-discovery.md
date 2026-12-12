@@ -1,6 +1,6 @@
 # Domain discovery (event storming)
 
-Status: Draft · Last updated: 2026-10-14 · Related: [ubiquitous language](02-ubiquitous-language.md), [bounded contexts](03-bounded-contexts.md)
+Status: Draft · Implementation: Planned, not built yet · Last updated: 2026-12-12 · Related: [ubiquitous language](02-ubiquitous-language.md), [bounded contexts](03-bounded-contexts.md)
 
 ## Table of contents
 

@@ -1,6 +1,6 @@
 # Domain model
 
-Status: Draft · Last updated: 2026-10-14 · Related: [ADR-0006](adr/0006-append-only-revisions.md), [ubiquitous language](02-ubiquitous-language.md)
+Status: Draft · Implementation: Planned, not built yet · Last updated: 2026-12-12 · Related: [ADR-0006](adr/0006-append-only-revisions.md), [ubiquitous language](02-ubiquitous-language.md)
 
 ## Table of contents
 
