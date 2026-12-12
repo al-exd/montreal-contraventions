@@ -1,6 +1,6 @@
 # Oracle runbook: first deployment
 
-Status: Draft · Last updated: 2026-10-15 · Related: [CI/CD and deployment](07-cicd-and-deployment.md), [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md), [ADR-0011](adr/0011-ssh-open-to-internet-for-cd.md)
+Status: Draft · Implementation: Carried out (increment 3) · Last updated: 2026-12-12 · Related: [CI/CD and deployment](07-cicd-and-deployment.md), [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md), [ADR-0011](adr/0011-ssh-open-to-internet-for-cd.md)
 
 One-time setup of the Always Free VM, then the first automatic deployment. Console menu names change from time to time; follow the intent if a label differs.
 

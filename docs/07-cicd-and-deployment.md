@@ -1,6 +1,6 @@
 # CI/CD and deployment
 
-Status: Draft · Last updated: 2026-10-14 · Related: [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md), [ADR-0005](adr/0005-gmail-smtp-and-test-label.md), [ADR-0008](adr/0008-secrets-management.md)
+Status: Draft · Implementation: Mostly built · Last updated: 2026-12-12 · Related: [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md), [ADR-0005](adr/0005-gmail-smtp-and-test-label.md), [ADR-0008](adr/0008-secrets-management.md)
 
 ## Table of contents
 
@@ -18,18 +18,19 @@ flowchart LR
     push[push / PR] --> ci
     subgraph ci [ci.yml]
         r[restore] --> f[format check] --> b[build, warnings as errors] --> t[test + coverage]
-        t --> v[vulnerable packages] --> d[docker build] --> s[Trivy scan]
-        fe[npm ci, lint, test, build] --> e2e[Playwright e2e]
+        t --> v[vulnerable packages]
+        fe[npm ci, test, build] --> e2e[Playwright e2e]
+        sec[Gitleaks]
+        inf[shellcheck, deploy tests, compose check, docker build]
     end
     ci --> cd
     subgraph cd [cd.yml: master or tag, environment production]
         p[push images to GHCR] --> ssh[ssh deploy: compose pull and up] --> smoke[curl /health] -->|fail| rb[rollback to previous tag]
     end
-    cq[codeql.yml: PR + weekly]
 ```
 
-- `ci.yml`: .NET restore, `dotnet format --verify-no-changes`, build with warnings as errors, tests with coverlet, `dotnet list package --vulnerable`, Docker build, Trivy image scan; frontend lint, unit tests, production build, Playwright.
-- `codeql.yml`: GitHub static analysis for C# and TypeScript on pull requests and weekly.
+- `ci.yml`: .NET restore, `dotnet format --verify-no-changes`, build with warnings as errors, tests with coverlet, `dotnet list package --vulnerable`; frontend unit tests, production build, Playwright; Gitleaks; shellcheck, deploy script tests, Compose check and Docker builds.
+- Planned, not set up: `codeql.yml` (static analysis), Trivy image scan, frontend lint.
 - `cd.yml`: on push to `master` after CI success (or `v*` tag): build and push `ghcr.io/<owner>/montreal-contraventions-{api,web}:<sha>`, deploy over SSH, smoke test, roll back on failure.
 - Security steps are optional extras added in order; none blocks the first deployment. Trim to the NuGet vulnerability check plus Dependabot if CI time or noise becomes a problem.
 - Third-party actions are pinned by commit SHA; workflow `permissions:` are minimal (packages write only in the publish job).
@@ -44,7 +45,7 @@ Hard requirement: nothing is billed at the end of the month.
 - Network: ephemeral public IP only; no NAT gateway, no load balancer, no extra reserved IPs.
 - No paid services: no OKE upgrade, no Vault HSM keys, no FastConnect. Only resources marked "Always Free-eligible".
 - Safety net: OCI Budget of 1 USD with alerts at 1% and 100% of forecast and actual; review Cost Analysis monthly.
-- Idle reclamation: Oracle may reclaim Always Free compute idle for 7 days (CPU, network and memory below ~20%). Keep a health-ping workflow, keep daily backups and `cloud-init` so a VM can be rebuilt quickly.
+- Idle reclamation: Oracle may reclaim Always Free compute idle for 7 days (CPU, network and memory below ~20%). Planned: a health-ping workflow and daily backups; keep and `cloud-init` so a VM can be rebuilt quickly.
 - GitHub Actions and GHCR are free for a public repository; DuckDNS or nip.io and Let's Encrypt are free.
 
 ## Oracle setup runbook
@@ -65,13 +66,16 @@ One-time, by hand in the OCI console (no Terraform or Ansible; see ADR-0003).
 ## Deployment and rollback
 
 1. CD pushes versioned images, then SSHes as `deploy` and runs the restricted wrapper (`docker compose pull && up -d`).
-2. Migrations run on application start (one `DbContext` per module).
-3. Smoke test: `curl -fsS https://<host>/health` and one API read.
+2. Planned (increment 7): migrations run on application start (one `DbContext` per module).
+3. Smoke test: `curl -fsS https://<host>/health`. An API read is added once the API has one.
 4. On failure, the previous image tag recorded in `.env.previous` is re-applied.
 
 ## Secrets
 
 Full policy in [ADR-0008](adr/0008-secrets-management.md).
+
+In use today: `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS` (and the variable `SITE_ADDRESS`). The others are
+added with the features that need them.
 
 | Where | Secrets |
 |---|---|

@@ -1,6 +1,6 @@
 # Vision
 
-Status: Draft · Last updated: 2026-10-15 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md)
+Status: Draft · Implementation: Planned scope; increments 1 to 3 are built · Last updated: 2026-12-12 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md)
 
 ## Table of contents
 

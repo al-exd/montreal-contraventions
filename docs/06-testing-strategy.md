@@ -1,6 +1,6 @@
 # Testing strategy
 
-Status: Draft · Last updated: 2026-10-14 · Related: [architecture](05-architecture.md), [roadmap](roadmap.md)
+Status: Draft · Implementation: Partly built · Last updated: 2026-12-12 · Related: [architecture](05-architecture.md), [roadmap](roadmap.md)
 
 ## Table of contents
 
@@ -19,14 +19,18 @@ suite as a safety net. Tests describe behaviour in the [ubiquitous language](02-
 
 ## Test pyramid
 
+Set up today: xUnit, `WebApplicationFactory`, the project-reference architecture tests, Vitest and Playwright
+(against the Angular dev server). Everything else in this document is added when an increment first needs it.
+Check the FluentAssertions license before adding it: recent versions are not free for every use.
+
 | Level | Scope | Tools | Share |
 |---|---|---|---|
 | Unit: Domain | Aggregates, value objects, invariants, revision rules; no I/O | xUnit, FluentAssertions | Largest |
 | Unit: Application | Use cases against fake ports | xUnit, NSubstitute | Large |
 | Integration: Infrastructure | EF Core against real SQLite (temp file), CSV parser against fixtures, MailKit decorator | xUnit, SQLite | Medium |
 | API | Controllers through the full pipeline | `WebApplicationFactory` | Medium |
-| Architecture | Dependency and boundary rules | NetArchTest | Small, always on |
-| Frontend unit | Components and services | Vitest/Jest, Angular Testing Library | Medium |
+| Architecture | Dependency and boundary rules | xUnit on `.csproj` references | Small, always on |
+| Frontend unit | Components and services | Vitest (planned: Angular Testing Library) | Medium |
 | End to end | Critical journeys against the docker compose stack | Playwright | Few |
 
 ## TDD loop
@@ -65,6 +69,7 @@ TEST label ([ADR-0005](adr/0005-gmail-smtp-and-test-label.md)).
 ## Quality gates
 
 - CI fails on any test failure, warning (warnings are errors), or formatting drift.
+- Planned: the coverage threshold below. CI collects coverage but does not enforce it yet.
 - Coverage threshold on Domain and Application (target 80%, raised over time).
 - Architecture tests are mandatory and block merges.
 - Optional: mutation testing (Stryker.NET) on Domain, run on demand.

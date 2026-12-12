@@ -1,6 +1,6 @@
 # Bounded contexts
 
-Status: Draft · Last updated: 2026-10-14 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md), [ADR-0002](adr/0002-sqlite-ef-core-db-context-per-module.md)
+Status: Draft · Implementation: Planned; only empty Registry and Ingestion projects exist · Last updated: 2026-12-12 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md), [ADR-0002](adr/0002-sqlite-ef-core-db-context-per-module.md)
 
 ## Table of contents
 

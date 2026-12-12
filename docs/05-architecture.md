@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Draft · Last updated: 2026-10-14 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md), [ADR-0002](adr/0002-sqlite-ef-core-db-context-per-module.md), [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md)
+Status: Draft · Implementation: Partly built · Last updated: 2026-12-12 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md), [ADR-0002](adr/0002-sqlite-ef-core-db-context-per-module.md), [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md)
 
 ## Table of contents
 
@@ -69,7 +69,7 @@ flowchart TB
 ```text
 MontrealFoodViolations.sln
 src/
-  SharedKernel/                 Result, AggregateRoot, IDomainEvent, Money, DateRange
+  SharedKernel/                 empty (planned: Result, AggregateRoot, IDomainEvent, Money, DateRange)
   Modules/
     Registry/    Registry.Domain  Registry.Application  Registry.Infrastructure  Registry.Contracts
     Ingestion/   Ingestion.Domain Ingestion.Application Ingestion.Infrastructure Ingestion.Contracts
@@ -78,9 +78,9 @@ src/
     Identity/    (increment 15)
   Host/Api/                     composition root + HTTP adapters
 frontend/                       Angular SPA, Playwright e2e
-tests/                          per-module unit and integration tests, Api.Tests, Architecture.Tests
-infra/                          cloud-init.yml, compose.yml, Caddyfile, backup.sh
-.github/workflows/              ci.yml, cd.yml, codeql.yml
+tests/                          Api.Tests, Architecture.Tests (planned: per-module tests)
+infra/                          cloud-init.yml, compose.yml, Caddyfile, Dockerfiles, deploy.sh (planned: backup.sh)
+.github/workflows/              ci.yml, cd.yml (planned: codeql.yml)
 ```
 
 A module may start as a single project with `Domain/`, `Application/`, `Infrastructure/` folders and `internal`
@@ -107,10 +107,11 @@ flowchart LR
 
 ## Dependency rules
 
-Enforced by `Architecture.Tests` (NetArchTest):
+Rules 1 to 3 concern project references; `Architecture.Tests` enforces the limits of rules 1 and 2
+([ADR-0012](adr/0012-architecture-tests-on-project-references.md)). Rules 4 and 5 are not tested yet.
 
-1. Inside a module: Domain references nothing; Application references Domain; Infrastructure references both; never the reverse.
-2. Between modules: only `*.Contracts` assemblies may be referenced.
+1. Inside a module: Domain references nothing; Application references Domain and Contracts; Infrastructure references all three; never the reverse. Any layer may reference `SharedKernel`.
+2. Between modules: only Application and Infrastructure may reference another module, and only its `*.Contracts`.
 3. `Host/Api` is the only project that references every module.
 4. Controllers contain no business logic (they map HTTP to use cases).
 5. No module references another module's `DbContext`; no cross-module foreign keys.
