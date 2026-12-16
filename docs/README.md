@@ -20,6 +20,8 @@ Each design document says at the top how much of it is built.
 9. [Roadmap](roadmap.md): TDD increments with acceptance criteria
 10. [Architecture decision records](adr/README.md)
 11. [Oracle runbook](08-oracle-runbook.md): console steps for the first deployment
+12. [Collaboration guide](collaboration.md): how the owner and an AI agent work together on this project
+13. [Decisions log](decisions-log.md): dated record of smaller decisions, not full ADRs
 
 ## Conventions
 
