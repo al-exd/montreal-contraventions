@@ -4,7 +4,7 @@ Status: Accepted · Date: 2026-10-15
 
 ## Context and problem statement
 
-Administrators curate data (increment 15) and subscribers register later (increment 17). The secrets policy already provides a single `ADMIN_PASSWORD_HASH`. Building one mechanism for the admin and another for subscribers would duplicate authentication.
+Administrators curate data first and subscribers register in a later increment. The secrets policy already provides a single `ADMIN_PASSWORD_HASH`. Building one mechanism for the admin and another for subscribers would duplicate authentication.
 
 ## Considered options
 
@@ -13,7 +13,7 @@ Administrators curate data (increment 15) and subscribers register later (increm
 
 ## Decision outcome
 
-Option 1. The `Identity` module is created in increment 15 with an `Admin` role. The admin is seeded at startup from the secret and never stored in the repository ([ADR-0008](0008-secrets-management.md)). Increment 17 adds subscriber registration on the same module, with no second authentication path.
+Option 1. The `Identity` module is created in the admin curation increment with an `Admin` role. The admin is seeded at startup from the secret and never stored in the repository ([ADR-0008](0008-secrets-management.md)). The subscribers increment adds subscriber registration on the same module, with no second authentication path.
 
 ## Consequences
 
