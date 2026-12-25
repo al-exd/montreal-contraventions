@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Draft · Last updated: 2026-12-12 · Related: [vision](00-vision.md), [testing strategy](06-testing-strategy.md), [ADR-0009](adr/0009-single-identity-seeded-admin.md), [ADR-0010](adr/0010-early-deployment-and-backups.md)
+Status: Draft · Last updated: 2026-12-25 · Related: [vision](00-vision.md), [testing strategy](06-testing-strategy.md), [ADR-0009](adr/0009-single-identity-seeded-admin.md), [ADR-0010](adr/0010-early-deployment-and-backups.md)
 
 ## Table of contents
 
@@ -34,19 +34,19 @@ Acceptance: negative fine rejected; judgment before offence rejected; revision n
 
 ### 5. CSV anti-corruption layer
 Parse the French CSV into domain records, reject bad rows individually.
-Acceptance: BOM, accents, decimal comma, empty and invalid fields are handled; rejected rows reported with reasons.
+Acceptance: BOM, accents, decimal comma, empty and invalid fields are handled; rejected rows reported with reasons; an unexpected header rejects the file; an unreadable `id_poursuite` marks the batch incomplete.
 
 ### 6. Ingestion use case
-Resilient HTTP feed, idempotent import, new-violation detection, outbox event, on in-memory fakes.
-Acceptance: importing the same file twice creates no revisions; an unseen `ProsecutionId` yields exactly one `NewViolationsDetected`.
+Resilient HTTP feed, idempotent import, new-violation detection and outbox event in Registry ([ADR-0013](adr/0013-outbox-owned-by-registry.md)), on in-memory fakes.
+Acceptance: importing the same file twice creates no revisions; an unseen `ProsecutionId` yields exactly one `NewViolationsDetected`; a record missing from a complete batch gets one absent revision and is hidden, an incomplete batch creates none ([ADR-0015](adr/0015-absent-revisions.md)); a bad status, a wrong or missing size, or a wrong MD5 rejects the batch; a missing MD5 only logs a warning ([ADR-0016](adr/0016-import-completeness.md)); the number of hidden records is logged.
 
 ### 7. Persistence
 EF Core mappings and migrations per module (own table prefix and history table).
-Acceptance: repositories pass integration tests against real SQLite; no cross-module foreign keys; the idempotency test of increment 6 passes against SQLite; the revision and its outbox event are written atomically.
+Acceptance: repositories pass integration tests against real SQLite; no cross-module foreign keys; the idempotency test of increment 6 passes against SQLite; Registry writes the revision and its outbox event atomically.
 
 ### 8. Search
-Filters by name, operator, street, borough, category, status, date range, with paging; Angular search page.
-Acceptance: results match filters; paging stable.
+Filters by name, operator, street, borough, category, status, date range, with paging; Angular search page. First API endpoint, so OpenAPI is published at `/docs` with its Caddy route.
+Acceptance: results match filters; paging stable; `/docs` shows the API documentation through Caddy.
 
 ### 9. Date-range query
 Dedicated `GET /api/v1/violations?from=&to=` and the quick-search widget counting violations per establishment (reuses the date filter of increment 8).
@@ -72,12 +72,12 @@ Acceptance: a restore from a backup onto a clean VM is verified once and documen
 After increment 13, deploy increments 4 to 13 to Oracle (CD, HTTPS, health smoke test). Everything after this is deployed incrementally.
 
 ### 14. Early notifications
-Digest to the configured recipient and Bluesky posts for new violators behind `ISocialPublisher`.
+Create the `Watchlist` module, without subscribers. Digest to the configured recipient and Bluesky posts for new violators behind `ISocialPublisher`.
 Acceptance: every message and post carries the TEST label when `EnvironmentLabel` is set and none when it is empty; the fake publisher receives one post per new establishment.
 
 ### 15. Admin curation and history
-Identity built once with roles, the admin seeded from `ADMIN_PASSWORD_HASH` ([ADR-0009](adr/0009-single-identity-seeded-admin.md)); edit, delete, restore as new revisions; history view with diff.
-Acceptance: an admin revision survives a later import; the city's data stays in history; nothing is physically removed; deleted entities are hidden from search.
+Identity built once with roles, the admin seeded from `ADMIN_PASSWORD_HASH` ([ADR-0009](adr/0009-single-identity-seeded-admin.md)); edit, delete, restore and accept city version as new revisions; history view with diff.
+Acceptance: an admin revision survives a later import; after accepting the city version, the next import becomes current ([ADR-0014](adr/0014-release-to-city.md)); a corrected record removed by the city is hidden ([ADR-0015](adr/0015-absent-revisions.md)); the city's data stays in history; nothing is physically removed; deleted entities are hidden from search.
 
 ### 16. Inspection requests
 Create (validated) and withdraw; complaint page.

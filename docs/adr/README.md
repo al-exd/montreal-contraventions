@@ -16,3 +16,7 @@ Format: [MADR](https://adr.github.io/madr/). Numbered, never rewritten; a change
 | [0010](0010-early-deployment-and-backups.md) | Early deployment and backups before irreplaceable data | Accepted |
 | [0011](0011-ssh-open-to-internet-for-cd.md) | SSH reachable from the internet for continuous deployment | Accepted |
 | [0012](0012-architecture-tests-on-project-references.md) | Architecture tests check project references | Accepted |
+| [0013](0013-outbox-owned-by-registry.md) | Registry owns the outbox for new violations | Accepted |
+| [0014](0014-release-to-city.md) | Accepting the city version releases admin precedence | Accepted |
+| [0015](0015-absent-revisions.md) | Rows removed by the city become absent revisions | Accepted |
+| [0016](0016-import-completeness.md) | A batch is complete when the file is intact and readable | Accepted |

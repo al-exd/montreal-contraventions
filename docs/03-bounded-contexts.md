@@ -1,6 +1,6 @@
 # Bounded contexts
 
-Status: Draft · Implementation: Planned; only empty Registry and Ingestion projects exist · Last updated: 2026-12-12 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md), [ADR-0002](adr/0002-sqlite-ef-core-db-context-per-module.md)
+Status: Draft · Implementation: Planned; only empty Registry and Ingestion projects exist · Last updated: 2026-12-25 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md), [ADR-0002](adr/0002-sqlite-ef-core-db-context-per-module.md)
 
 ## Table of contents
 
@@ -31,7 +31,7 @@ flowchart TB
 
     feed -- "ACL (French CSV to domain)" --> ing
     ing -- "customer/supplier: ImportedRecords contract" --> reg
-    ing -- "event: NewViolationsDetected" --> wl
+    reg -- "event: NewViolationsDetected" --> wl
     reg -- "open-host: read facade" --> wl
     idn -- "conformist: roles and user id" --> reg
     idn -- "conformist" --> wl
@@ -46,8 +46,8 @@ flowchart TB
 
 | Context | Type | Responsibility | Owns |
 |---|---|---|---|
-| Registry | Core | The authoritative, versioned view of establishments and violations; search; statistics; admin curation | Establishment, Violation, Revision tables |
-| Ingestion | Supporting | Fetch and parse the CSV (ACL), diff against known revisions, hand records to Registry, announce new violations, schedule | ImportBatch, hashes, outbox |
+| Registry | Core | The authoritative, versioned view of establishments and violations; search; statistics; admin curation; announce new violations | Establishment, Violation, Revision and outbox tables |
+| Ingestion | Supporting | Fetch and parse the CSV (ACL), diff against known revisions, hand records to Registry, schedule | ImportBatch, hashes |
 | Watchlist and Notifications | Supporting | Subscribers, watched establishments, alert policies, email and Bluesky adapters | Subscriber, Watch, NotificationLog |
 | Inspection Requests | Supporting | Citizen complaints about establishments | InspectionRequest |
 | Identity and Admin | Generic | Authentication, roles, admin policy (ASP.NET Core Identity) | Users, roles |
@@ -58,7 +58,7 @@ flowchart TB
   (`ApplyImportAsync(batch)`). Ingestion supplies normalised records; Registry decides revisions and precedence.
 - **Registry to others (open-host service)**: `IRegistryQueries` facade and DTOs in `Registry.Contracts`.
   Other modules never reference Registry's domain or persistence.
-- **Ingestion to Watchlist (published language)**: the `NewViolationsDetected` integration event.
+- **Registry to Watchlist (published language)**: the `NewViolationsDetected` integration event in `Registry.Contracts`.
 - **Identity (conformist)**: other modules accept Identity's user id and role claims as-is.
 - **Anti-corruption layer**: Ingestion translates French field names, date formats, decimal commas and status labels into domain types; nothing else knows the CSV shape.
 - **Same word, different model**: *Establishment* in Watchlist is only a reference (`BusinessId` + display name), not the Registry aggregate.
@@ -68,7 +68,9 @@ flowchart TB
 | Event | Producer | Consumers | Payload (summary) |
 |---|---|---|---|
 | `ViolationsImported` | Ingestion | Registry (via port), observability | batch id, counts |
-| `NewViolationsDetected` | Ingestion | Watchlist | batch id, list of (ProsecutionId, BusinessId, name, date, fine) |
+| `NewViolationsDetected` | Registry | Watchlist | batch id, list of (ProsecutionId, BusinessId, name, date, fine) |
 | `EstablishmentCurated` / `EstablishmentDeleted` | Registry | none initially | establishment id, revision |
 
-Delivery: in-process dispatcher plus a transactional outbox table so alerts are not lost or duplicated ([architecture](05-architecture.md#integration-events-and-the-outbox)).
+Delivery: in-process dispatcher plus a transactional outbox table owned by Registry, so alerts are not lost
+([ADR-0013](adr/0013-outbox-owned-by-registry.md)). Delivery is at least once; consumers must tolerate duplicates
+([architecture](05-architecture.md#integration-events-and-the-outbox)).

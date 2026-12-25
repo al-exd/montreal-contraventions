@@ -1,6 +1,6 @@
 # Domain discovery (event storming)
 
-Status: Draft · Implementation: Planned, not built yet · Last updated: 2026-12-12 · Related: [ubiquitous language](02-ubiquitous-language.md), [bounded contexts](03-bounded-contexts.md)
+Status: Draft · Implementation: Planned, not built yet · Last updated: 2026-12-25 · Related: [ubiquitous language](02-ubiquitous-language.md), [bounded contexts](03-bounded-contexts.md)
 
 ## Table of contents
 
@@ -33,7 +33,9 @@ flowchart LR
     sch([Scheduler]):::actor --> c1[Import dataset]:::cmd
     c1 --> a1{{ImportBatch}}:::agg
     a1 --> e1>ViolationsImported]:::evt
-    a1 --> e2>NewViolationsDetected]:::evt
+    a1 --> c9[Apply import]:::cmd
+    c9 --> a2
+    a2 --> e2>NewViolationsDetected]:::evt
     e2 --> p1[/Notify watchers/]:::pol
     e2 --> p2[/Publish to Bluesky/]:::pol
     e2 --> p3[/Email digest to configured recipient/]:::pol
@@ -47,6 +49,8 @@ flowchart LR
     a2 --> e5>EstablishmentDeleted]:::evt
     adm --> c4[Restore revision]:::cmd
     c4 --> a2
+    adm --> c10[Accept city version]:::cmd
+    c10 --> a2
 
     vis([Visitor]):::actor --> c5[Request inspection]:::cmd
     c5 --> a3{{InspectionRequest}}:::agg
@@ -69,10 +73,12 @@ Legend: yellow = actor, blue = command, gold = aggregate, orange = domain event,
 
 | Command | Aggregate | Event(s) | Policy reacting |
 |---|---|---|---|
-| ImportDataset | ImportBatch (Ingestion) | ViolationsImported, NewViolationsDetected | Notify watchers; post to Bluesky; email digest |
+| ImportDataset | ImportBatch (Ingestion) | ViolationsImported | none |
+| ApplyImport | Establishment (Registry) | NewViolationsDetected | Notify watchers; post to Bluesky; email digest |
 | CorrectEstablishment | Establishment (Registry) | EstablishmentCurated | none |
 | DeleteEstablishment | Establishment | EstablishmentDeleted | Cascade deletion revisions to its violations |
 | RestoreRevision | Establishment / Violation | EstablishmentCurated | none |
+| AcceptCityVersion | Establishment / Violation | EstablishmentCurated | none |
 | RequestInspection | InspectionRequest | InspectionRequested | none (stored; future: forward to the city) |
 | WithdrawInspectionRequest | InspectionRequest | InspectionRequestWithdrawn | none |
 | RegisterSubscriber | Subscriber (Watchlist) | SubscriberRegistered | none |
@@ -81,7 +87,7 @@ Legend: yellow = actor, blue = command, gold = aggregate, orange = domain event,
 Key policies:
 
 1. **New means unseen**: a violation is new if no revision exists for its `ProsecutionId`.
-2. **Local curation wins**: an admin revision is never superseded by a later import revision in the current view, but the import is still recorded.
+2. **Local curation wins**: an admin revision is never superseded by a later import revision in the current view, but the import is still recorded. Accepting the city version releases this precedence ([ADR-0014](adr/0014-release-to-city.md)). Exception: a record removed by the city is always hidden ([ADR-0015](adr/0015-absent-revisions.md)).
 3. **Alert once**: each new violation produces at most one alert per subscriber (outbox, idempotent).
 
 ## Observed feed (2026-10-16)
@@ -98,7 +104,7 @@ Checked against the live file; the CSV adapter and the feed adapter (increments 
 
 ## Hotspots and open questions
 
-- Does the feed ever remove rows? If a violation disappears upstream, record an Import "absent" marker rather than deleting (decide in [ADR-0006](adr/0006-append-only-revisions.md)).
+- Resolved: if a violation disappears upstream, Registry appends an absent revision and hides the record, even one corrected by an admin ([ADR-0015](adr/0015-absent-revisions.md)).
 - Identity of an establishment: `business_id` is stable, but names change; the establishment name in a watchlist is matched by `BusinessId` when known.
 - Inspection requests: the city has no public API to forward them to, so they are stored and shown to the admin only.
 - Dataset license: confirm the reuse terms before public launch.

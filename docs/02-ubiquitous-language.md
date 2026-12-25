@@ -1,6 +1,6 @@
 # Ubiquitous language
 
-Status: Draft · Implementation: Vocabulary for code not written yet · Last updated: 2026-12-12 · Related: [domain model](04-domain-model.md)
+Status: Draft · Implementation: Vocabulary for code not written yet · Last updated: 2026-12-25 · Related: [domain model](04-domain-model.md)
 
 ## Table of contents
 
@@ -22,7 +22,8 @@ anti-corruption layer of the Ingestion module.
 | `description` | `Description` | text | Free text, may contain accents and line breaks |
 | `etablissement` | `EstablishmentName` | text | |
 | `montant` | `Fine` (`Money`) | decimal CAD | Never negative |
-| `proprietaire` | `Operator` | text | Person or company operating the establishment |
+| `proprietaire` | `Operator` | text | Person or company convicted, recorded on each Violation; not necessarily the current operator |
+| `adresse` | `Address` | text | Establishment address; used by the street filter |
 | `ville` | `Borough` | text | Borough or municipality |
 | `Statut` | `OperationalStatus` | enum | `Ouvert`=Open, `Fermé`=ClosedPermanently, `Fermé changement d'exploitant`=ClosedOperatorChange, `Sous inspection fédérale`=FederalInspection |
 | `date_statut` | `StatusDate` | date | Date of latest status |
@@ -35,7 +36,8 @@ anti-corruption layer of the Ingestion module.
 | Establishment | A food business that has at least one conviction; aggregate root of the Registry context |
 | Violation | One conviction (prosecution) against an establishment |
 | Revision | An immutable snapshot of an establishment or violation at a point in time, from an import or an admin action |
-| Current view | The revision shown to users: latest admin revision, else latest import revision, unless deleted |
+| Current view | The revision shown to users: latest admin revision, unless there is none or it is `ReleasedToCity`; then latest import revision; hidden if deleted, or if the latest import revision is absent |
+| Absent revision | An import revision recording that the city no longer publishes the record; it hides the record, even one corrected by an admin |
 | Import batch | One execution of the synchronisation, identified by id and timestamp |
 | New violation | A violation whose `ProsecutionId` has no prior revision |
 | Watchlist | The set of establishments a subscriber follows |

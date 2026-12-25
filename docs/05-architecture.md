@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Draft · Implementation: Partly built · Last updated: 2026-12-12 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md), [ADR-0002](adr/0002-sqlite-ef-core-db-context-per-module.md), [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md)
+Status: Draft · Implementation: Partly built · Last updated: 2026-12-25 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md), [ADR-0002](adr/0002-sqlite-ef-core-db-context-per-module.md), [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md)
 
 ## Table of contents
 
@@ -45,21 +45,22 @@ flowchart LR
 ## Containers (C4 level 2)
 
 ```mermaid
-flowchart TB
+flowchart LR
     browser([Browser]):::person
-    subgraph vm [Oracle Always Free VM, Docker Compose]
+    ghcr[(GHCR images)]
+    subgraph vm [Oracle Always Free VM]
         caddy[Caddy: TLS, static SPA, reverse proxy]
         api[ASP.NET Core Web API, modular monolith]
         db[(SQLite file on a volume)]
     end
     backups[(OCI Object Storage: daily backups)]
-    ghcr[(GHCR images)]
 
     browser -- "https /" --> caddy
     caddy -- "/api/*" --> api
     api --> db
     db -. "sqlite3 .backup (cron)" .-> backups
-    ghcr -. "docker compose pull" .-> vm
+    ghcr -. "compose pull" .-> caddy
+    ghcr -. "compose pull" .-> api
 
     classDef person fill:#08427b,color:#fff
 ```
@@ -73,7 +74,7 @@ src/
   Modules/
     Registry/    Registry.Domain  Registry.Application  Registry.Infrastructure  Registry.Contracts
     Ingestion/   Ingestion.Domain Ingestion.Application Ingestion.Infrastructure Ingestion.Contracts
-    Watchlist/   (added at increments 17 and 18)
+    Watchlist/   (created at increment 14, extended at 17 and 18)
     InspectionRequests/ (increment 16)
     Identity/    (increment 15)
   Host/Api/                     composition root + HTTP adapters
@@ -97,9 +98,9 @@ flowchart LR
         dom[Domain: aggregates, value objects, events]
         app --> dom
     end
-    app -- port --> repo[EF Core repository]
-    app -- port --> feedA[HTTP CSV feed]
-    app -- port --> mail[MailKit sender]
+    app -- port ---> repo[EF Core repository]
+    app -- port ---> feedA[HTTP CSV feed]
+    app -- port ---> mail[MailKit sender]
 ```
 
 - **Driving adapters** (left) call use cases. **Driven adapters** (right) implement ports defined in Application.
@@ -133,7 +134,7 @@ makes handlers idempotent, so alerts are effectively sent once.
 | Auth | ASP.NET Core Identity cookie auth, antiforgery, role policy `Admin` |
 | Errors | `ProblemDetails` (RFC 9457), no stack traces to clients |
 | Logging and telemetry | Serilog with redaction; OpenTelemetry traces and metrics; `/health` |
-| API docs | OpenAPI at `/docs`; TypeScript client generated from the spec in CI |
+| API docs | OpenAPI at `/docs`, proxied to the API by Caddy like `/health`; TypeScript client generated from the spec in CI |
 | Localization | Angular translations (EN/FR); `.resx` for emails and validation messages |
 
 ## Technology choices
