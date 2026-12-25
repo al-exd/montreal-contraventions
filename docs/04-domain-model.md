@@ -1,6 +1,6 @@
 # Domain model
 
-Status: Draft · Implementation: Planned, not built yet · Last updated: 2026-12-12 · Related: [ADR-0006](adr/0006-append-only-revisions.md), [ubiquitous language](02-ubiquitous-language.md)
+Status: Draft · Implementation: Planned, not built yet · Last updated: 2026-12-25 · Related: [ADR-0006](adr/0006-append-only-revisions.md), [ubiquitous language](02-ubiquitous-language.md)
 
 ## Table of contents
 
@@ -25,6 +25,7 @@ classDiagram
         +Curate(data, adminId, reason)
         +Delete(adminId, reason)
         +Restore(revisionNumber, adminId)
+        +ReleaseToCity(adminId, reason)
     }
     class Violation {
         <<entity>>
@@ -34,7 +35,7 @@ classDiagram
     class EstablishmentData {
         <<value object>>
         +string Name
-        +string Operator
+        +string Address
         +string Borough
         +string Category
         +OperationalStatus Status
@@ -45,6 +46,7 @@ classDiagram
         +DateOnly OffenceDate
         +DateOnly JudgmentDate
         +string Description
+        +string Operator
         +Money Fine
     }
     class Revision~T~ {
@@ -77,13 +79,16 @@ Nothing is overwritten or physically deleted. Each establishment and violation i
 | Revision source | Created by | Effect on the current view |
 |---|---|---|
 | `Import(batchId)` | Ingestion, only when the incoming content hash differs from the latest import revision | Becomes current unless an admin revision exists |
-| `Admin(userId, reason)` | Curate, Delete, Restore | Always becomes current and stays current over later imports |
+| `Import(batchId)` with `IsDeleted` (absent) | Registry, when a known record is missing from a complete batch | Hides the record, even under admin precedence, until the city publishes it again ([ADR-0015](adr/0015-absent-revisions.md)) |
+| `Admin(userId, reason)` | Curate, Delete, Restore | Always becomes current and stays current over later imports, until released; hidden while the record is absent |
+| `ReleasedToCity(userId, reason)` | Accept city version | Releases admin precedence: the latest import revision becomes current, and later imports replace it |
 
 Current view algorithm:
 
-1. Take the latest admin revision if any; else the latest import revision.
-2. If that revision has `IsDeleted`, the entity is hidden from normal queries (history queries still show it).
-3. "Accept city version" appends a new admin revision whose data equals the latest import revision, which hands control back to the city feed in effect.
+1. If the latest import revision is absent, the entity is hidden; stop here.
+2. Take the latest admin revision, unless there is none or it is `ReleasedToCity`; then take the latest import revision.
+3. If that revision has `IsDeleted`, the entity is hidden from normal queries (history queries still show it).
+4. "Accept city version" appends a `ReleasedToCity` admin revision, which hands control back to the city feed until the next admin action ([ADR-0014](adr/0014-release-to-city.md)).
 
 ```mermaid
 sequenceDiagram
@@ -97,17 +102,18 @@ sequenceDiagram
     alt unseen ProsecutionId
         Reg->>Reg: append Import revision 1 (new violation)
     else content changed
-        Reg->>Reg: append Import revision n+1 (current view unchanged if an admin revision exists)
+        Reg->>Reg: append Import revision n+1 (current view unchanged while an admin revision has precedence)
     else identical
         Reg->>Reg: no-op
     end
+    Reg->>Reg: append absent revisions for known records missing from a complete batch
+    Reg->>Reg: write NewViolationsDetected to the outbox, same transaction as the revisions
     Reg-->>Ing: ImportResult(new ids, changed ids)
-    Ing-->>Ing: publish NewViolationsDetected via outbox
 ```
 
 ## Ingestion context
 
-- `ImportBatch` (aggregate): id, started/finished timestamps, source URL, row counts, rejected rows with reasons, status.
+- `ImportBatch` (aggregate): id, started/finished timestamps, source URL, row counts, rejected rows with reasons, status, and whether the batch is complete ([ADR-0016](adr/0016-import-completeness.md)).
 - `CsvRecord` (ACL type): raw strings as read from the file, converted to domain types by a mapper that rejects bad rows individually.
 - Port `IViolationFeed`: returns a stream of CSV bytes (HTTP adapter with retry, timeout and circuit breaker; fixture adapter in tests).
 
@@ -133,8 +139,8 @@ Shared ones (`Money`, `DateRange`) live in `SharedKernel`; the rest stay in thei
 | Event | Context | Raised when |
 |---|---|---|
 | `ViolationsImported` | Ingestion | A batch completes |
-| `NewViolationsDetected` | Ingestion | A batch produced violations with no prior revision |
-| `EstablishmentCurated` | Registry | Admin appends a revision (curate or restore) |
+| `NewViolationsDetected` | Registry | An applied batch produced violations with no prior revision |
+| `EstablishmentCurated` | Registry | Admin appends a revision (curate, restore or release to the city) |
 | `EstablishmentDeleted` | Registry | Admin deletes |
 | `InspectionRequested` / `InspectionRequestWithdrawn` | Inspection Requests | Create / withdraw |
 | `SubscriberRegistered` / `WatchlistChanged` | Watchlist | Registration / watch or unwatch |
