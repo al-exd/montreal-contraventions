@@ -26,7 +26,7 @@ Increments 1 to 3 of the [roadmap](docs/roadmap.md) are done. This is a deployed
 - An Angular page showing the data attribution
 - CI (format, build, tests, secret scan, infrastructure checks) and automatic deployment with rollback
 
-Next: increment 4, the domain core.
+In progress: increment 4, the domain core.
 
 ## Run it locally
 

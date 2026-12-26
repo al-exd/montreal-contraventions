@@ -29,7 +29,7 @@ Acceptance: `npm test` and the e2e smoke test run in CI; the attribution is visi
 Oracle runbook executed, `cd.yml`, HTTPS, `/health` smoke test, rollback to the previous tag.
 Acceptance: a push to `master` deploys `/health` to a public HTTPS URL; a failed smoke test rolls back.
 
-### 4. Domain core
+### 4. Domain core (in progress)
 Value objects (`BusinessId`, `ProsecutionId`, `Money`, `DateRange`), `Establishment` and `Violation` with invariants and revisions.
 Acceptance: negative fine rejected; judgment before offence rejected; revision numbers strictly increase.
 

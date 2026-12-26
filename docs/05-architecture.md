@@ -70,7 +70,7 @@ flowchart LR
 ```text
 MontrealFoodViolations.sln
 src/
-  SharedKernel/                 Money (planned: Result, AggregateRoot, IDomainEvent, DateRange)
+  SharedKernel/                 Money, DateRange (planned: Result, AggregateRoot, IDomainEvent)
   Modules/
     Registry/    Registry.Domain  Registry.Application  Registry.Infrastructure  Registry.Contracts
     Ingestion/   Ingestion.Domain Ingestion.Application Ingestion.Infrastructure Ingestion.Contracts
