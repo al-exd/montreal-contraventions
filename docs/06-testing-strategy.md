@@ -1,6 +1,6 @@
 # Testing strategy
 
-Status: Draft · Implementation: Partly built · Last updated: 2026-12-12 · Related: [architecture](05-architecture.md), [roadmap](roadmap.md)
+Status: Draft · Implementation: Partly built · Last updated: 2026-12-25 · Related: [architecture](05-architecture.md), [roadmap](roadmap.md)
 
 ## Table of contents
 
@@ -21,11 +21,10 @@ suite as a safety net. Tests describe behaviour in the [ubiquitous language](02-
 
 Set up today: xUnit, `WebApplicationFactory`, the project-reference architecture tests, Vitest and Playwright
 (against the Angular dev server). Everything else in this document is added when an increment first needs it.
-Check the FluentAssertions license before adding it: recent versions are not free for every use.
 
 | Level | Scope | Tools | Share |
 |---|---|---|---|
-| Unit: Domain | Aggregates, value objects, invariants, revision rules; no I/O | xUnit, FluentAssertions | Largest |
+| Unit: Domain | Aggregates, value objects, invariants, revision rules; no I/O | xUnit | Largest |
 | Unit: Application | Use cases against fake ports | xUnit, NSubstitute | Large |
 | Integration: Infrastructure | EF Core against real SQLite (temp file), CSV parser against fixtures, MailKit decorator | xUnit, SQLite | Medium |
 | API | Controllers through the full pipeline | `WebApplicationFactory` | Medium |

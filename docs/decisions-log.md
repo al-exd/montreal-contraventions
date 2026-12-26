@@ -7,6 +7,13 @@ suggestions the owner accepted or rejected and why. See
 ADR. Newest entry at the top. Never edit or delete a past entry; add a new one if a
 decision changes.
 
+## 2026-12-25 — xUnit `Assert` instead of FluentAssertions
+
+Tests use the `Assert` class built into xUnit. FluentAssertions, planned in the
+[testing strategy](06-testing-strategy.md), is not added: since version 8 it requires a
+paid licence for commercial use, and the built-in assertions are enough for the domain
+tests. Suggested by the AI agent, accepted by the owner.
+
 ## 2026-12-25 — No notifications for the backlog
 
 Violations are detected from the first import, long before email (increment 18) and
