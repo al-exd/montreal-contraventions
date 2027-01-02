@@ -1,4 +1,5 @@
-# Production stack. IMAGE_PREFIX, IMAGE_TAG and SITE_ADDRESS come from /opt/app/.env (written by cd.yml).
+# Production stack. IMAGE_PREFIX and SITE_ADDRESS come from /opt/app/.env, IMAGE_TAG from deploy.sh.
+# CD does not send this file: after a change, install it on the VM (see docs/08-oracle-runbook.md).
 x-logging: &logging
   driver: json-file
   options:

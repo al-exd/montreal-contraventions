@@ -24,8 +24,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-    outputs:
-      image-prefix: ${{ steps.prefix.outputs.value }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,9 +61,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.SHA }}
       - name: Configure SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -79,13 +74,7 @@ jobs:
         id: deploy
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          SITE_ADDRESS: ${{ vars.SITE_ADDRESS }}
-          IMAGE_PREFIX: ${{ needs.publish.outputs.image-prefix }}
-        run: |
-          stage="$(mktemp -d)"
-          cp infra/compose.yml "$stage/compose.yml"
-          printf 'IMAGE_PREFIX=%s\nIMAGE_TAG=%s\nSITE_ADDRESS=%s\n' "$IMAGE_PREFIX" "$SHA" "$SITE_ADDRESS" > "$stage/env"
-          tar -C "$stage" -cf - compose.yml env | ssh "deploy@$DEPLOY_HOST" deploy
+        run: ssh "deploy@$DEPLOY_HOST" "deploy $SHA"
       - name: Smoke test
         env:
           SITE_ADDRESS: ${{ vars.SITE_ADDRESS }}

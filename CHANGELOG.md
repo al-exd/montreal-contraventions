@@ -11,6 +11,11 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - Roadmap increments 14 to 22 reordered and renumbered by MoSCoW priority; the email digest and Bluesky posts are now separate increments.
 - Dependabot runs monthly with one grouped pull request per ecosystem and skips TypeScript major versions.
 - `cd.yml` no longer runs on `v*` tags; production deploys from `master` only.
+- CD sends only a commit SHA; `compose.yml`, `.env` and `deploy.sh` stay on the VM, owned by root (ADR-0017).
+
+### Security
+
+- A leaked deploy key could gain root on the VM, because `deploy.sh` ran any uploaded `compose.yml`. It now accepts only an image tag or a rollback.
 
 ### Added
 

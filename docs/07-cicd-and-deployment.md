@@ -65,10 +65,10 @@ One-time, by hand in the OCI console (no Terraform or Ansible; see ADR-0003).
 
 ## Deployment and rollback
 
-1. CD pushes versioned images, then SSHes as `deploy` and runs the restricted wrapper (`docker compose pull && up -d`).
+1. CD pushes versioned images, then SSHes as `deploy` and sends only `deploy <sha>`. The restricted wrapper checks it and runs `docker compose pull && up -d` with the files already on the VM ([ADR-0017](adr/0017-deploy-key-sends-only-a-tag.md)).
 2. Planned (increment 7): migrations run on application start (one `DbContext` per module).
 3. Smoke test: `curl -fsS https://<host>/health`. An API read is added once the API has one.
-4. On failure, the previous image tag recorded in `.env.previous` is re-applied.
+4. On failure, the previous image tag recorded in `state/tag.previous` is re-applied.
 
 ## Secrets
 
@@ -79,12 +79,12 @@ added with the features that need them.
 
 | Where | Secrets |
 |---|---|
-| GitHub Environment `production` | `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`, `GHCR_PULL_TOKEN` (only for private packages), `ADMIN_PASSWORD_HASH`, `SMTP_*`, `BLUESKY_*`, `DUCKDNS_TOKEN` |
-| VM | `/opt/app/.env`, owner `deploy`, mode 600, written by CD |
+| GitHub Environment `production` | `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`, `GHCR_PULL_TOKEN` (only for private packages) |
+| VM | `/opt/app/.env`, owner root, group `deploy`, mode 640, edited by the owner: `ADMIN_PASSWORD_HASH`, `SMTP_*`, `BLUESKY_*`, `DUCKDNS_TOKEN` |
 | Local development | `dotnet user-secrets`; Mailpit for email |
 
 - The deploy key is ed25519, used by a non-root user, restricted with `restrict,command="..."`; host key pinned in `known_hosts`.
-- Rotation: change the value in the GitHub Environment and redeploy; rotate the deploy key and the pull token every 90 days.
+- Rotation: change the value where it is stored (table above) and redeploy; rotate the deploy key and the pull token every 90 days.
 - Secrets are never logged and never appear in OpenAPI or health output.
 
 ## Backups and teardown
