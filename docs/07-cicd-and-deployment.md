@@ -1,6 +1,6 @@
 # CI/CD and deployment
 
-Status: Draft · Implementation: Mostly built · Last updated: 2026-12-12 · Related: [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md), [ADR-0005](adr/0005-gmail-smtp-and-test-label.md), [ADR-0008](adr/0008-secrets-management.md)
+Status: Draft · Implementation: Mostly built · Last updated: 2027-01-02 · Related: [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md), [ADR-0005](adr/0005-gmail-smtp-and-test-label.md), [ADR-0008](adr/0008-secrets-management.md)
 
 ## Table of contents
 
@@ -24,14 +24,14 @@ flowchart LR
         inf[shellcheck, deploy tests, compose check, docker build]
     end
     ci --> cd
-    subgraph cd [cd.yml: master or tag, environment production]
+    subgraph cd [cd.yml: master, environment production]
         p[push images to GHCR] --> ssh[ssh deploy: compose pull and up] --> smoke[curl /health] -->|fail| rb[rollback to previous tag]
     end
 ```
 
 - `ci.yml`: .NET restore, `dotnet format --verify-no-changes`, build with warnings as errors, tests with coverlet, `dotnet list package --vulnerable`; frontend unit tests, production build, Playwright; Gitleaks; shellcheck, deploy script tests, Compose check and Docker builds.
 - Planned, not set up: `codeql.yml` (static analysis), Trivy image scan, frontend lint.
-- `cd.yml`: on push to `master` after CI success (or `v*` tag): build and push `ghcr.io/<owner>/montreal-contraventions-{api,web}:<sha>`, deploy over SSH, smoke test, roll back on failure.
+- `cd.yml`: on push to `master` after CI success, or started by hand: build and push `ghcr.io/<owner>/montreal-contraventions-{api,web}:<sha>`, deploy over SSH, smoke test, roll back on failure.
 - Security steps are optional extras added in order; none blocks the first deployment. Trim to the NuGet vulnerability check plus Dependabot if CI time or noise becomes a problem.
 - Third-party actions are pinned by commit SHA; workflow `permissions:` are minimal (packages write only in the publish job).
 

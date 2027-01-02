@@ -7,6 +7,13 @@ suggestions the owner accepted or rejected and why. See
 ADR. Newest entry at the top. Never edit or delete a past entry; add a new one if a
 decision changes.
 
+## 2027-01-02 — Tags no longer deploy
+
+`cd.yml` no longer runs on `v*` tags. Production deploys when CI passes on `master`, or
+when the workflow is started by hand. Tags still mark milestones. The "required reviewer
+for tag deploys" in [ADR-0008](adr/0008-secrets-management.md) therefore no longer
+applies; the rest of that ADR stands.
+
 ## 2026-12-25 — xUnit `Assert` instead of FluentAssertions
 
 Tests use the `Assert` class built into xUnit. FluentAssertions, planned in the

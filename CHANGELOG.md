@@ -10,6 +10,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - Documentation now separates what is built from what is planned; ADR-0012 records how architecture tests work.
 - Roadmap increments 14 to 22 reordered and renumbered by MoSCoW priority; the email digest and Bluesky posts are now separate increments.
 - Dependabot runs monthly with one grouped pull request per ecosystem and skips TypeScript major versions.
+- `cd.yml` no longer runs on `v*` tags; production deploys from `master` only.
 
 ### Added
 
