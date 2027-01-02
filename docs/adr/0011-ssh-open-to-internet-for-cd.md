@@ -1,6 +1,6 @@
 # 0011. SSH reachable from the internet for continuous deployment
 
-Status: Accepted · Date: 2026-10-15 · Refines [ADR-0003](0003-docker-on-oracle-always-free-with-caddy.md) and [ADR-0008](0008-secrets-management.md)
+Status: Accepted, corrected by [ADR-0017](0017-deploy-key-sends-only-a-tag.md) · Date: 2026-10-15 · Refines [ADR-0003](0003-docker-on-oracle-always-free-with-caddy.md) and [ADR-0008](0008-secrets-management.md)
 
 ## Context and problem statement
 

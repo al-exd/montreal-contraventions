@@ -20,3 +20,4 @@ Format: [MADR](https://adr.github.io/madr/). Numbered, never rewritten; a change
 | [0014](0014-release-to-city.md) | Accepting the city version releases admin precedence | Accepted |
 | [0015](0015-absent-revisions.md) | Rows removed by the city become absent revisions | Accepted |
 | [0016](0016-import-completeness.md) | A batch is complete when the file is intact and readable | Accepted |
+| [0017](0017-deploy-key-sends-only-a-tag.md) | The deploy key can only choose an image tag | Accepted |

@@ -70,16 +70,16 @@ flowchart LR
 ```text
 MontrealFoodViolations.sln
 src/
-  SharedKernel/                 empty (planned: Result, AggregateRoot, IDomainEvent, Money, DateRange)
+  SharedKernel/                 Money, DateRange (planned: Result, AggregateRoot, IDomainEvent)
   Modules/
     Registry/    Registry.Domain  Registry.Application  Registry.Infrastructure  Registry.Contracts
     Ingestion/   Ingestion.Domain Ingestion.Application Ingestion.Infrastructure Ingestion.Contracts
-    Watchlist/   (created at increment 14, extended at 17 and 18)
+    Watchlist/   (created at increment 17, extended at 18 and 20)
     InspectionRequests/ (increment 16)
-    Identity/    (increment 15)
+    Identity/    (increment 14)
   Host/Api/                     composition root + HTTP adapters
 frontend/                       Angular SPA, Playwright e2e
-tests/                          Api.Tests, Architecture.Tests (planned: per-module tests)
+tests/                          Api.Tests, Architecture.Tests, SharedKernel.Tests (planned: per-module tests)
 infra/                          cloud-init.yml, compose.yml, Caddyfile, Dockerfiles, deploy.sh (planned: backup.sh)
 .github/workflows/              ci.yml, cd.yml (planned: codeql.yml)
 ```

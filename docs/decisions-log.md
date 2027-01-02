@@ -7,6 +7,36 @@ suggestions the owner accepted or rejected and why. See
 ADR. Newest entry at the top. Never edit or delete a past entry; add a new one if a
 decision changes.
 
+## 2027-01-02 — Tags no longer deploy
+
+`cd.yml` no longer runs on `v*` tags. Production deploys when CI passes on `master`, or
+when the workflow is started by hand. Tags still mark milestones. The "required reviewer
+for tag deploys" in [ADR-0008](adr/0008-secrets-management.md) therefore no longer
+applies; the rest of that ADR stands.
+
+## 2026-12-25 — xUnit `Assert` instead of FluentAssertions
+
+Tests use the `Assert` class built into xUnit. FluentAssertions, planned in the
+[testing strategy](06-testing-strategy.md), is not added: since version 8 it requires a
+paid licence for commercial use, and the built-in assertions are enough for the domain
+tests. Suggested by the AI agent, accepted by the owner.
+
+## 2026-12-25 — No notifications for the backlog
+
+Violations are detected from the first import, long before email (increment 18) and
+Bluesky (increment 20) exist. Those detected before a channel is first enabled are
+never sent on it: nobody needs alerts about convictions going back to 2011.
+
+## 2026-12-25 — Roadmap reordered by MoSCoW priority
+
+- Increments 14 to 22 now follow the priorities of the vision: Must, then Should,
+  then Could. The [roadmap](roadmap.md) is the only reference for numbers; ADRs name
+  increments instead of numbering them.
+- The email digest (Should) and Bluesky (Could) no longer share an increment: the
+  digest joins the subscriber alerts at 18, Bluesky is alone at 20.
+- The `Watchlist` module is therefore created at increment 17, with the subscribers.
+  This replaces the entry below that placed it at 14.
+
 ## 2026-12-25 — Why the owner chose ADR-0015 (absent revisions)
 
 The owner chose [ADR-0015](adr/0015-absent-revisions.md) because it is more logical to

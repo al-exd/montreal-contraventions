@@ -14,7 +14,7 @@ Publishing new violators' names to a social account is a nice-to-have. The X (Tw
 
 ## Decision outcome
 
-Option 2, behind the `ISocialPublisher` port so it can be swapped or disabled. Posts carry the `[TEST]` label while the environment label is set and are sent only to the owner's account. Implemented late (increment 15), optional.
+Option 2, behind the `ISocialPublisher` port so it can be swapped or disabled. Posts carry the `[TEST]` label while the environment label is set and are sent only to the owner's account. Implemented late, optional.
 
 ## Consequences
 

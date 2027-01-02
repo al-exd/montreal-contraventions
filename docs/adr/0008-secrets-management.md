@@ -1,6 +1,6 @@
 # 0008. Secrets management
 
-Status: Accepted · Date: 2026-10-14
+Status: Accepted, VM part refined by [ADR-0017](0017-deploy-key-sends-only-a-tag.md) · Date: 2026-10-14
 
 ## Context and problem statement
 

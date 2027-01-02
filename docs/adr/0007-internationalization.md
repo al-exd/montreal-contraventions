@@ -8,7 +8,7 @@ The dataset and likely audience are French-speaking; the documentation and code 
 
 ## Decision outcome
 
-Documentation, code and API in English; domain terms follow the [ubiquitous language](../02-ubiquitous-language.md). The Angular UI uses translation files for English and French with a language switch; the .NET side uses `.resx` resources for emails and validation messages, selected by the request or subscriber locale. Delivered as a late, optional increment (17); screens are written with translation keys from the start to avoid rework.
+Documentation, code and API in English; domain terms follow the [ubiquitous language](../02-ubiquitous-language.md). The Angular UI uses translation files for English and French with a language switch; the .NET side uses `.resx` resources for emails and validation messages, selected by the request or subscriber locale. Delivered as a late, optional increment; screens are written with translation keys from the start to avoid rework.
 
 ## Consequences
 

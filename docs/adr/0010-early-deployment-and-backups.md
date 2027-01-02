@@ -13,7 +13,7 @@ The first roadmap deployed only after ten increments and placed backups last, al
 
 ## Decision outcome
 
-Option 1. Increment 3 deploys `/health` to Oracle through CD. Increment 13 adds backups and one verified restore before the feature checkpoint, so no real data is deployed without a backup. ADR-0003 is unchanged; only the rollout order changes. Increments were renumbered; the table in the [roadmap](../roadmap.md#renumbering-from-the-first-draft) maps old to new. Increment numbers quoted in ADR-0004 (15) and ADR-0007 (17) refer to the first draft, which are now 14 and 22.
+Option 1. The walking-skeleton increment deploys `/health` to Oracle through CD. The backups increment adds backups and one verified restore before the feature checkpoint, so no real data is deployed without a backup. ADR-0003 is unchanged; only the rollout order changes. The [roadmap](../roadmap.md) gives the current order.
 
 ## Consequences
 

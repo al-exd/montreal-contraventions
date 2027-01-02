@@ -1,6 +1,6 @@
 # CI/CD and deployment
 
-Status: Draft · Implementation: Mostly built · Last updated: 2026-12-12 · Related: [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md), [ADR-0005](adr/0005-gmail-smtp-and-test-label.md), [ADR-0008](adr/0008-secrets-management.md)
+Status: Draft · Implementation: Mostly built · Last updated: 2027-01-02 · Related: [ADR-0003](adr/0003-docker-on-oracle-always-free-with-caddy.md), [ADR-0005](adr/0005-gmail-smtp-and-test-label.md), [ADR-0008](adr/0008-secrets-management.md)
 
 ## Table of contents
 
@@ -24,14 +24,14 @@ flowchart LR
         inf[shellcheck, deploy tests, compose check, docker build]
     end
     ci --> cd
-    subgraph cd [cd.yml: master or tag, environment production]
+    subgraph cd [cd.yml: master, environment production]
         p[push images to GHCR] --> ssh[ssh deploy: compose pull and up] --> smoke[curl /health] -->|fail| rb[rollback to previous tag]
     end
 ```
 
 - `ci.yml`: .NET restore, `dotnet format --verify-no-changes`, build with warnings as errors, tests with coverlet, `dotnet list package --vulnerable`; frontend unit tests, production build, Playwright; Gitleaks; shellcheck, deploy script tests, Compose check and Docker builds.
 - Planned, not set up: `codeql.yml` (static analysis), Trivy image scan, frontend lint.
-- `cd.yml`: on push to `master` after CI success (or `v*` tag): build and push `ghcr.io/<owner>/montreal-contraventions-{api,web}:<sha>`, deploy over SSH, smoke test, roll back on failure.
+- `cd.yml`: on push to `master` after CI success, or started by hand: build and push `ghcr.io/<owner>/montreal-contraventions-{api,web}:<sha>`, deploy over SSH, smoke test, roll back on failure.
 - Security steps are optional extras added in order; none blocks the first deployment. Trim to the NuGet vulnerability check plus Dependabot if CI time or noise becomes a problem.
 - Third-party actions are pinned by commit SHA; workflow `permissions:` are minimal (packages write only in the publish job).
 
@@ -65,10 +65,10 @@ One-time, by hand in the OCI console (no Terraform or Ansible; see ADR-0003).
 
 ## Deployment and rollback
 
-1. CD pushes versioned images, then SSHes as `deploy` and runs the restricted wrapper (`docker compose pull && up -d`).
+1. CD pushes versioned images, then SSHes as `deploy` and sends only `deploy <sha>`. The restricted wrapper checks it and runs `docker compose pull && up -d` with the files already on the VM ([ADR-0017](adr/0017-deploy-key-sends-only-a-tag.md)).
 2. Planned (increment 7): migrations run on application start (one `DbContext` per module).
 3. Smoke test: `curl -fsS https://<host>/health`. An API read is added once the API has one.
-4. On failure, the previous image tag recorded in `.env.previous` is re-applied.
+4. On failure, the previous image tag recorded in `state/tag.previous` is re-applied.
 
 ## Secrets
 
@@ -79,12 +79,12 @@ added with the features that need them.
 
 | Where | Secrets |
 |---|---|
-| GitHub Environment `production` | `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`, `GHCR_PULL_TOKEN` (only for private packages), `ADMIN_PASSWORD_HASH`, `SMTP_*`, `BLUESKY_*`, `DUCKDNS_TOKEN` |
-| VM | `/opt/app/.env`, owner `deploy`, mode 600, written by CD |
+| GitHub Environment `production` | `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`, `GHCR_PULL_TOKEN` (only for private packages) |
+| VM | `/opt/app/.env`, owner root, group `deploy`, mode 640, edited by the owner: `ADMIN_PASSWORD_HASH`, `SMTP_*`, `BLUESKY_*`, `DUCKDNS_TOKEN` |
 | Local development | `dotnet user-secrets`; Mailpit for email |
 
 - The deploy key is ed25519, used by a non-root user, restricted with `restrict,command="..."`; host key pinned in `known_hosts`.
-- Rotation: change the value in the GitHub Environment and redeploy; rotate the deploy key and the pull token every 90 days.
+- Rotation: change the value where it is stored (table above) and redeploy; rotate the deploy key and the pull token every 90 days.
 - Secrets are never logged and never appear in OpenAPI or health output.
 
 ## Backups and teardown

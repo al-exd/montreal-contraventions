@@ -1,6 +1,6 @@
 # Vision
 
-Status: Draft · Implementation: Planned scope; increments 1 to 3 are built · Last updated: 2026-12-12 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md)
+Status: Draft · Implementation: Planned scope; increments 1 to 3 are built · Last updated: 2026-12-25 · Related: [ADR-0001](adr/0001-modular-monolith-ddd-hexagonal.md)
 
 ## Table of contents
 
@@ -47,15 +47,15 @@ Prioritized with MoSCoW. Increment numbers refer to the [roadmap](roadmap.md).
 | Must | Violation counts ranking in JSON, XML and CSV | 11 |
 | Must | Scheduled synchronisation | 12 |
 | Must | Early deployment, backups and a verified restore | 3, 13 |
-| Must | Admin curation with append-only revisions (archive) | 15 |
+| Must | Admin curation with append-only revisions (archive) | 14 |
+| Must | Hardening (security headers, rate limiting) | 15 |
 | Should | Inspection requests (citizen complaints) | 16 |
 | Should | Subscribers, watchlist, avatar upload | 17 |
-| Should | Email notifications, unsubscribe flow | 14, 18 |
-| Could | Bluesky publication | 14 |
+| Should | Email notifications, unsubscribe flow | 18 |
+| Should | Observability (logging, OpenTelemetry, health checks) | 19 |
+| Could | Bluesky publication | 20 |
 | Could | Statistics dashboard | 21 |
 | Could | EN/FR internationalization, accessibility pass | 22 |
-| Must | Hardening (security headers, rate limiting) | 19 |
-| Should | Observability (logging, OpenTelemetry, health checks) | 20 |
 
 ## Non-goals
 
